@@ -1693,9 +1693,9 @@ module Code_Generation (* : CODE_GENERATION *) = struct
     let rec run sexpr = match sexpr with
       | ScmVoid | ScmNil | ScmBoolean _ | ScmChar '\000' -> []
       | ScmChar _ | ScmString _ | ScmNumber _ ->
-         raise (X_not_yet_implemented "hw3")
-      | ScmSymbol sym -> raise (X_not_yet_implemented "hw3")
-      | ScmPair (car, cdr) -> raise (X_not_yet_implemented "hw3")
+         [sexpr]
+      | ScmSymbol sym -> [ScmString sym; sexpr]
+      | ScmPair (car, cdr) -> (run car) @ (run cdr) @ [sexpr]
       | ScmVector sexprs -> (runs sexprs) @ [sexpr]
     and runs sexprs =
       List.fold_left (fun full sexpr -> full @ (run sexpr)) [] sexprs
