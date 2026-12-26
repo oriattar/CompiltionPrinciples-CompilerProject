@@ -1992,7 +1992,8 @@ module Code_Generation (* : CODE_GENERATION *) = struct
          ^ (Printf.sprintf "%s:\n" label_else)
          ^ dif_code
          ^ (Printf.sprintf "%s:\n" label_end)
-      | ScmSeq' exprs' -> raise (X_not_yet_implemented "final proj")
+      | ScmSeq' exprs' -> 
+          String.concat "" (List.map (fun expr' -> run params env expr') exprs')
       | ScmOr' exprs' ->
          let label_end = make_or_end () in
          let asm_code = 
@@ -2015,8 +2016,11 @@ module Code_Generation (* : CODE_GENERATION *) = struct
             | None -> run params env (ScmConst' (ScmBoolean false)))
          in asm_code
       | ScmVarSet' (Var' (v, Free), expr') ->
-         let label = search_free_var_table v free_vars in
-         raise (X_not_yet_implemented "final proj")
+         let label = search_free_var_table v free_vars
+         and expr = run params env expr' in
+         expr
+         ^ (Printf.sprintf "\tmov qword [%s], rax\n" label)
+         ^ "\tmov rax, sob_void\n"
       | ScmVarSet' (Var' (v, Param minor), ScmBox' _) ->
          raise (X_not_yet_implemented "final proj")
       | ScmVarSet' (Var' (v, Param minor), expr') ->
@@ -2032,8 +2036,11 @@ module Code_Generation (* : CODE_GENERATION *) = struct
               "\tmov qword [rbx + 8 * %d], rax\t; bound var (set! %s ...)\n"
               minor v)
       | ScmVarDef' (Var' (v, Free), expr') ->
-         let label = search_free_var_table v free_vars in
-         raise (X_not_yet_implemented "final proj")
+         let label = search_free_var_table v free_vars
+         and expr = run params env expr' in
+         expr
+         ^ (Printf.sprintf "\tmov qword [%s], rax\n" label)
+         ^ "\tmov rax, sob_void\n"
       | ScmVarDef' (Var' (v, Param minor), expr') ->
          raise (X_not_yet_implemented "Support local definitions (param)")
       | ScmVarDef' (Var' (v, Bound (major, minor)), expr') ->

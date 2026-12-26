@@ -13,12 +13,12 @@ The assignment text is `compiler/hw23project.pdf` (Hebrew), including expected o
 Find what remains with `grep -n X_not_yet_implemented compiler/compiler.ml`. The two
 `"Support local definitions"` cases and the fallback in `sexpr_of_expr'` are not part of the assignment.
 
-## Status (2026-12-21)
+## Status (2026-12-26)
 
 - **Assignment 2: done.** All `"hw2"` blanks are filled in, `compiler.ml` loads, and the output matches
   both examples in the PDF.
-- **Assignment 3: next.** Three `raise` lines in `add_sub_constants`.
-- **Final project: not started.** `test "..."` cannot work until assignment 3 and this are done.
+- **Assignment 3: done.** `add_sub_constants` is filled in and all three PDF examples match.
+- **Final project: in progress.** Until non-tail application works, test with `Code_Generation.do_not_use_init_file ()`.
 
 ## How we work
 
