@@ -1550,7 +1550,7 @@ module type CODE_GENERATION =
     val compile_and_run_scheme_string : string -> string -> unit
   end;;
 
-module Code_Generation (* : CODE_GENERATION *) = struct
+module Code_Generation : CODE_GENERATION = struct
   let init_file_name = "init.scm";;
   let init_file = ref true;;
   let include_global_bindings_table = ref true;;
@@ -2022,7 +2022,12 @@ module Code_Generation (* : CODE_GENERATION *) = struct
          ^ (Printf.sprintf "\tmov qword [%s], rax\n" label)
          ^ "\tmov rax, sob_void\n"
       | ScmVarSet' (Var' (v, Param minor), ScmBox' _) ->
-         raise (X_not_yet_implemented "final proj")
+          "\tmov rdi, 8\n"
+          ^ "\tcall malloc\n"
+          ^ (Printf.sprintf "\tmov rbx, PARAM(%d)\n" minor)
+          ^ "\tmov [rax],rbx\n"
+          ^ (Printf.sprintf "\tmov PARAM(%d), rax\n" minor)
+          ^ "\tmov rax, sob_void\n"
       | ScmVarSet' (Var' (v, Param minor), expr') ->
          (run params env expr')
          ^ (Printf.sprintf
@@ -2035,6 +2040,7 @@ module Code_Generation (* : CODE_GENERATION *) = struct
          ^ (Printf.sprintf
               "\tmov qword [rbx + 8 * %d], rax\t; bound var (set! %s ...)\n"
               minor v)
+         ^ "\tmov rax, sob_void\n"
       | ScmVarDef' (Var' (v, Free), expr') ->
          let label = search_free_var_table v free_vars
          and expr = run params env expr' in
@@ -2047,8 +2053,18 @@ module Code_Generation (* : CODE_GENERATION *) = struct
          raise (X_not_yet_implemented "Support local definitions (bound)")
       | ScmBox' _ ->
          assert false
-      | ScmBoxGet' var' -> raise (X_not_yet_implemented "final proj")
-      | ScmBoxSet' (var', expr') -> raise (X_not_yet_implemented "final proj")
+      | ScmBoxGet' var' -> 
+        let varGetCode = run params env (ScmVarGet' var') in
+        varGetCode
+        ^ "\tmov rax, qword [rax]\n"
+      | ScmBoxSet' (var', expr') -> 
+        let exprCode = run params env expr'
+        and varGetCode = run params env (ScmVarGet' var') in
+        exprCode 
+        ^ "\tpush rax\n"
+        ^ varGetCode
+        ^ "\tpop qword [rax]\n"
+        ^ "\tmov rax, sob_void\n"
       | ScmLambda' (params', Simple, body) ->
          let label_arity_ok = make_lambda_simple_arity_ok ()
          and label_code = make_lambda_simple_code () 
@@ -2102,7 +2118,23 @@ module Code_Generation (* : CODE_GENERATION *) = struct
               (1 + param_count))
          ^ (Printf.sprintf "%s:\t; new closure is in rax\n" label_end)
       | ScmApplic' (proc, args, Non_Tail_Call) -> 
-         raise (X_not_yet_implemented "final proj")
+         let args_code =
+           String.concat ""
+             (List.map
+                (fun arg ->
+                  let arg_code = run params env arg in
+                  arg_code
+                  ^ "\tpush rax\n")
+                (List.rev args))
+         and proc_code = run params env proc
+          in
+          args_code
+          ^ (Printf.sprintf "\tpush %d\n" (List.length args))
+          ^ proc_code
+          ^ "\tcmp byte [rax], T_closure\n"
+          ^ "\tjne L_error_non_closure\n"
+          ^ "\tpush SOB_CLOSURE_ENV(rax)\n"
+          ^ "\tcall SOB_CLOSURE_CODE(rax)\n"
       | ScmApplic' (proc, args, Tail_Call) -> 
          let args_code =
            String.concat ""
