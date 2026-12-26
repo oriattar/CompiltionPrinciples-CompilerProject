@@ -18,7 +18,11 @@ Find what remains with `grep -n X_not_yet_implemented compiler/compiler.ml`. The
 - **Assignment 2: done.** All `"hw2"` blanks are filled in, `compiler.ml` loads, and the output matches
   both examples in the PDF.
 - **Assignment 3: done.** `add_sub_constants` is filled in and all three PDF examples match.
-- **Final project: in progress.** Until non-tail application works, test with `Code_Generation.do_not_use_init_file ()`.
+- **Final project: done.** All seven blanks are filled in, and 38 test programs pass with `init.scm` on or off.
+- **Changed supplied code:** `set!` on a `Bound` variable now returns `sob_void` (it used to print an extra value).
+- **Left to do:** ask the staff where `makefile` goes, write `readme.txt`,
+  build the zip and test it unpacked. Optional: compare the functions in `list-of-functions.text` with Chez.
+- Named `let` is not supported by the supplied parser; use `letrec` in tests.
 
 ## How we work
 
@@ -96,9 +100,8 @@ To add an assembly primitive, write `L_code_ptr_*` in `epilogue.asm` and add it 
 - Extra output counts as wrong output: leave no debug or trace printing behind.
 - The course style is functional; avoid side effects outside writing the assembly file.
 - Do not use code from other students, previous years, or the internet.
-- There is one submission, when all three parts are finished. Before it, restore the signature that is
-  currently commented out (it has to stay off for checking hw3):
-  `module Code_Generation : CODE_GENERATION = struct`.
+- There is one submission, when all three parts are finished. The `CODE_GENERATION` signature has been restored for it;
+  if you comment it out to inspect the constants table, put it back.
 - Submit `<id>_<id>.zip` (or `<id>.zip`) that unpacks to a `compiler/` directory with `pc.ml`, `compiler.ml`,
   `prologue-1.asm`, `prologue-2.asm`, `epilogue.asm`, `init.scm`, `makefile` and `readme.txt` (names and IDs).
   `readme.txt` does not exist yet. The PDF lists `makefile` directly under `compiler/`, but `compiler.ml`
